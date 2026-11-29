@@ -65,14 +65,14 @@ jobs:
         run: |
           flutter pub get
           dart run build_runner build
-          dart setup.dart windows --arch amd64 --out core-only
+          dart setup.dart windows --arch amd64 --out core-only --compatible
 
       - name: Build helper service
         shell: pwsh
         run: |
           $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
           Write-Host "Core SHA256: $coreHash"
-          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash
+          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash --compatible
 
       - name: Build FastLin (Windows)
         shell: pwsh
@@ -81,7 +81,7 @@ jobs:
           flutter build windows --release --verbose `
             "--dart-define=CORE_SHA256=$coreHash" `
             "--dart-define=APP_ENV=stable" `
-            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
+            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-compatible-setup.exe"
 
       - name: Ensure Inno Setup
         shell: pwsh
@@ -92,7 +92,7 @@ jobs:
 
       - name: Package installer and portable zip
         shell: bash
-        run: dart windows/packaging/exe/package_windows.dart --arch amd64 --env stable
+        run: dart windows/packaging/exe/package_windows.dart --arch amd64 --compatible --env stable
 
       - name: Upload installer
         uses: actions/upload-artifact@v7
